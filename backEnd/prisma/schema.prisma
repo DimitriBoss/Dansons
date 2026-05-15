@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User{
+  id String @id @default(uuid())
+  firstName String
+  lastName String
+  email String @unique
+  password String
+  role Role @default(CLIENT)
+  createdAt DateTime @default(now())
+  bookings Booking[]
+  courses Course[] 
+  refreshTokens RefreshToken[]
+}
+
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum Role{
+  CLIENT
+  ADMIN
+  PROFESSOR
+}
+
+model Course{
+  id String @id @default(uuid())
+  title String
+  description String?
+  danceStyle String
+  level Level @default(BEGINNER)
+  duration Int
+  startTime DateTime
+  endTime DateTime
+  maxStudents Int
+  createdAt DateTime @default(now())
+  professorId String
+  professor User @relation(fields: [professorId], references: [id])
+  bookings Booking[]
+}
+
+enum Level{
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+model Booking{
+  id String @id @default(uuid())
+  userId String 
+  courseId String 
+  status BookingStatus 
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+  @@unique([userId, courseId])
+}
+
+enum BookingStatus{
+  CONFIRMED
+  CANCELLED
+}

@@ -1,0 +1,184 @@
+# PROMPT POUR GOOGLE AI STUDIO - APPLICATION DE DANSE
+
+## CONTEXTE DU PROJET
+Tu dois créer une application frontend React/Next.js pour une école de danse. Le backend est déjà développé en Node.js/TypeScript avec Prisma et PostgreSQL. L'application gère des cours de danse, des réservations et une authentification multi-rôles.
+
+## ARCHITECTURE DU BACKEND
+
+### Base de données (PostgreSQL via Prisma)
+- **User**: id, firstName, lastName, email, password, role (CLIENT/ADMIN/PROFESSOR), createdAt
+- **Course**: id, title, description, danceStyle, level (BEGINNER/INTERMEDIATE/ADVANCED), duration, startTime, endTime, maxStudents, professorId
+- **Booking**: id, userId, courseId, status (CONFIRMED/CANCELLED), createdAt
+- **RefreshToken**: id, token, userId, expiresAt, createdAt
+
+### API Endpoints disponibles
+
+#### Authentification (/auth)
+- POST /auth/register - Inscription utilisateur
+  Body: { email, password, firstName, lastName, role }
+  Response: { message, user }
+- POST /auth/login - Connexion
+  Body: { email, password }
+  Response: { message, user: accessToken }
+  Cookie: refreshToken (httpOnly)
+- POST /auth/refresh - Rafraîchir token
+  Cookie: refreshToken requis
+  Response: { message, user: accessToken }
+- POST /auth/logout - Déconnexion
+  Cookie: refreshToken requis
+  Response: { message }
+
+#### Cours (/courses)
+- GET /courses - Lister tous les cours
+- GET /courses/:id - Détails d'un cours
+- POST /courses - Créer un cours (authentifié PROFESSOR/ADMIN)
+- PUT /courses/:id - Modifier un cours (authentifié PROFESSOR/ADMIN)
+- DELETE /courses/:id - Supprimer un cours (authentifié PROFESSOR/ADMIN)
+
+#### Réservations (/bookings)
+- POST /bookings/create - Créer une réservation (authentifié)
+  Body: { courseId, userId }
+- GET /bookings/ - Mes réservations (authentifié)
+- DELETE /bookings/delete/:id - Annuler une réservation (authentifié)
+
+## SPÉCIFICATIONS FRONTEND
+
+### Stack technique requis
+- Framework: Next.js 14+ (App Router)
+- Styling: Tailwind CSS
+- Components: shadcn/ui
+- Icons: Lucide React
+- HTTP Client: Axios
+- State Management: React Context ou Zustand
+- Forms: React Hook Form avec Zod validation
+
+### Pages et fonctionnalités
+
+#### 1. Page d'accueil (/)
+- Hero section avec branding
+- Liste des cours disponibles
+- Filtres par style de danse et niveau
+- Navigation responsive
+
+#### 2. Authentification
+- Page de connexion (/login)
+- Page d'inscription (/register)
+- Formulaire avec validation Zod
+- Gestion des erreurs
+- Redirection après connexion
+
+#### 3. Cours
+- Page liste des cours (/courses)
+- Page détail cours (/courses/[id])
+- Création/modification cours (pour PROFESSOR/ADMIN)
+- Filtres et recherche
+- Affichage des places disponibles
+
+#### 4. Réservations
+- Page mes réservations (/my-bookings)
+- Bouton réserver depuis détail cours
+- Annulation de réservation
+- Statut visuel (CONFIRMED/CANCELLED)
+
+#### 5. Dashboard selon rôle
+- **CLIENT**: Voir ses réservations, réserver des cours
+- **PROFESSOR**: Gérer ses cours, voir les réservations
+- **ADMIN**: Gérer tous les cours, utilisateurs
+
+### Composants réutilisables
+- Header avec navigation conditionnelle selon rôle
+- Footer
+- Card cours
+- Modal confirmation
+- Toast notifications
+- Loading states
+- Error boundaries
+
+### Design System
+- Palette de couleurs moderne et élégante
+- Typographie cohérente
+- Espacement responsive
+- Animations subtiles
+- Dark mode support
+
+### Gestion de l'authentification
+- Contexte AuthProvider
+- Token JWT stocké en localStorage/cookie
+- Interceptor Axios pour refresh token automatique
+- Routes protégées avec middleware
+- Logout automatique sur token expiré
+
+### Fonctionnalités spécifiques
+- **Réservation intelligente**: Si un utilisateur a annulé un cours, il peut le réserver à nouveau
+- **Validation en temps réel**: Vérification des places disponibles
+- **Filtres multiples**: Style de danse, niveau, date, professeur
+- **Responsive design**: Mobile-first approach
+
+### Données de test
+Utilise les données du seed.ts pour tester:
+- Utilisateurs: dimitricrepin2@gmail.com (PROFESSOR), marie.danseuse@gmail.com (CLIENT)
+- Créer des cours de différents styles et niveaux
+
+### Structure des dossiers recommandée
+```
+src/
+├── app/
+│   ├── (auth)/
+│   ├── dashboard/
+│   ├── courses/
+│   └── bookings/
+├── components/
+│   ├── ui/
+│   ├── auth/
+│   ├── courses/
+│   └── bookings/
+├── lib/
+│   ├── api/
+│   ├── auth/
+│   └── utils/
+├── hooks/
+├── types/
+└── contexts/
+```
+
+## EXIGENCES TECHNIQUES
+
+### Performance
+- Code splitting automatique
+- Images optimisées (next/image)
+- Lazy loading pour les listes
+- Cache stratégique
+
+### Accessibilité
+- ARIA labels complets
+- Navigation clavier
+- Contrastes WCAG AA
+- Screen reader friendly
+
+### Sécurité
+- Validation côté client ET serveur
+- Sanitization des inputs
+- Protection XSS
+- HTTPS obligatoire
+
+### Testing
+- Tests unitaires avec Jest
+- Tests E2E avec Playwright
+- Tests d'intégration API
+
+## LIVRABLES ATTENDUS
+
+1. Code source complet et fonctionnel
+2. Documentation setup et déploiement
+3. Tests automatisés
+4. Performance optimisée
+5. Interface responsive et accessible
+
+## CONTRAINTES
+- Pas de bibliothèques lourdes ou non nécessaires
+- Code TypeScript strict et bien typé
+- Architecture maintenable et scalable
+- Respect des standards du web moderne
+- Integration parfaite avec l'API existante
+
+Commence par analyser l'API existante, puis propose une architecture technique détaillée avant de commencer l'implémentation.
